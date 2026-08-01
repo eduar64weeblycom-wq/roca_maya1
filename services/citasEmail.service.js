@@ -156,7 +156,7 @@ async function enviarCorreoCita(
         <li><strong>Doctor(a):</strong> ${esc(doctorNombre)}</li>
         <li><strong>Duración estimada:</strong> ${esc(duracionReadable)}</li>
         <li><strong>Canal:</strong> ${esc(canal || "PRESENCIAL")}</li>
-        <li><strong>Motivo:</strong> ${esc(motivo || "No especificado")}</li>
+       
       </ul>
       <p>Por favor llegue con 10 minutos de anticipación y lleve su identificación.</p>
       <p>Saludos cordiales,<br/>Clínicas Roca Maya</p>

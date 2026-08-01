@@ -210,9 +210,6 @@ body {
 .estado-inactivo { background: #dc3545; color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; display: inline-block; }
 .estado-bloqueado { background: #ffc107; color: #212529; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; display: inline-block; }
 
-.tfa-on { color: #28a745; font-weight: 600; }
-.tfa-off { color: #6c757d; }
-
 .acciones-td {
   display: flex;
   gap: 6px;
@@ -604,8 +601,7 @@ body {
     color: #333 !important;
   }
   .table th:nth-child(5), .table td:nth-child(5),
-  .table th:nth-child(6), .table td:nth-child(6),
-  .table th:nth-child(7), .table td:nth-child(7) {
+  .table th:nth-child(6), .table td:nth-child(6) {
     display: none !important;
   }
   .fila-usuario[style*="display: none"] {
@@ -699,7 +695,7 @@ body {
   </div>
 
   <!-- ============================================================
-       FILTROS
+       FILTROS - SIN FILTRO DE 2FA
        ============================================================ -->
   <div class="filters">
     <div class="filter-group">
@@ -719,14 +715,6 @@ body {
         <option value="BLOQUEADO">Bloqueado</option>
       </select>
     </div>
-    <div class="filter-group">
-      <label for="tfaFilter"><i class="fas fa-shield-alt"></i> 2FA</label>
-      <select id="tfaFilter" class="filter-select">
-        <option value="">Todos</option>
-        <option value="SI">Activado</option>
-        <option value="NO">Desactivado</option>
-      </select>
-    </div>
     <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
       <button id="btnAplicarFiltros" class="btn btn-primary"><i class="fas fa-filter"></i> Aplicar</button>
       <button id="btnLimpiarFiltros" class="btn btn-secondary"><i class="fas fa-times"></i> Limpiar</button>
@@ -734,7 +722,7 @@ body {
   </div>
 
   <!-- ============================================================
-       TABLA DE USUARIOS
+       TABLA DE USUARIOS - SIN COLUMNA 2FA
        ============================================================ -->
   <div class="table-container">
     <table class="table" id="usuariosTable">
@@ -744,7 +732,6 @@ body {
           <th>Nombre</th>
           <th>Rol</th>
           <th>Estado</th>
-          <th>2FA</th>
           <th>Última Conexión</th>
           <th style="text-align:center;">Acciones</th>
         </tr>
@@ -752,7 +739,7 @@ body {
       <tbody>
         <% if (usuarios && usuarios.length > 0) { %>
           <% usuarios.forEach(u => { %>
-            <tr class="fila-usuario" data-id="<%= u.ID_USUARIO %>" data-tfa="<%= u.ACTIVO_2FA || 0 %>" data-id-rol="<%= u.ID_ROL %>">
+            <tr class="fila-usuario" data-id="<%= u.ID_USUARIO %>" data-id-rol="<%= u.ID_ROL %>">
               <td class="usuario"><%= u.USUARIO %></td>
               <td class="nombre"><%= u.NOMBRE_USUARIO %></td>
               <td class="rol"><%= u.NOMBRE_ROL %></td>
@@ -760,13 +747,6 @@ body {
                 <span class="<%= u.ESTADO === 'ACTIVO' ? 'estado-activo' : u.ESTADO === 'INACTIVO' ? 'estado-inactivo' : 'estado-bloqueado' %>">
                   <%= u.ESTADO %>
                 </span>
-              </td>
-              <td class="tfa-td">
-                <% if (u.ACTIVO_2FA == 1) { %>
-                  <span class="tfa-on"><i class="fas fa-check-circle"></i> Sí</span>
-                <% } else { %>
-                  <span class="tfa-off"><i class="fas fa-times-circle"></i> No</span>
-                <% } %>
               </td>
               <td><%= u.FECHA_ULTIMA_CONEXION ? new Date(u.FECHA_ULTIMA_CONEXION).toLocaleString() : 'Nunca' %></td>
               <td class="acciones-td" style="justify-content:center;">
@@ -782,7 +762,7 @@ body {
           <% }); %>
         <% } else { %>
           <tr>
-            <td colspan="7" class="no-results-message">
+            <td colspan="6" class="no-results-message">
               <i class="fas fa-users fa-2x mb-2"></i><br>
               No se encontraron usuarios registrados.
             </td>
@@ -880,7 +860,7 @@ body {
   </div>
 
   <!-- ============================================================
-       MODAL DE REGISTRO DE USUARIO (NUEVO) - BOTONES DENTRO DEL FORM
+       MODAL DE REGISTRO DE USUARIO (NUEVO)
        ============================================================ -->
   <div id="modalRegister" class="modal" aria-hidden="true" role="dialog" aria-modal="true">
     <div class="modal-content">
@@ -1013,7 +993,7 @@ body {
         </div>
 
         <!-- ============================================================
-             BOTONES DEL FORMULARIO - DENTRO DEL FORM
+             BOTONES DEL FORMULARIO
              ============================================================ -->
         <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 25px; padding-top: 15px; border-top: 1px solid #e9ecef;">
           <button type="button" id="btnCancelarRegister" class="btn btn-secondary">Cancelar</button>
@@ -1021,9 +1001,6 @@ body {
             <i class="fas fa-save"></i> Registrar Usuario
           </button>
         </div>
-        <!-- ============================================================
-             FIN DE LOS BOTONES
-             ============================================================ -->
       </form>
     </div>
   </div>

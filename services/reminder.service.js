@@ -18,7 +18,7 @@ function iniciarCronRecordatorios() {
           p.CORREO_ELECTRONICO
         FROM TBL_CITAS c
         INNER JOIN TBL_PACIENTE p ON c.ID_PACIENTE = p.ID_PACIENTE
-        WHERE DATE(c.FECHA_CITA) = CURDATE()
+       WHERE DATE(c.FECHA_CITA) = DATE_ADD(CURDATE(), INTERVAL 1 DAY)
       `;
       
       const [citas] = await pool.query(query);

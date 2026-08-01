@@ -5,15 +5,6 @@ const { registrarBitacora } = require("../services/bitacora.service");
 
 router.get("/", async (req, res) => {
   try {
-    await registrarBitacora({
-      usuario: req.user ? req.user.USUARIO : "SISTEMA",
-      accion: "ACCESO_CITAS",
-      descripcion: "Acceso a la vista de citas",
-      modulo: "CITAS",
-      tabla: "TBL_CITAS",
-      estado: "EXITO",
-      req,
-    });
     res.render("citas", { title: "Citas Médicas - Roca Maya" });
   } catch (err) {
     console.error("GET /citas error:", err);
@@ -107,7 +98,7 @@ router.get("/api/datos", async (req, res) => {
   }
 });
 
-// CREAR CITA (sin cambios funcionales)
+// CREAR CITA
 router.post("/nueva", async (req, res) => {
   try {
     const {
@@ -152,40 +143,48 @@ router.post("/nueva", async (req, res) => {
       fechaFin.getMinutes()
     )}:${pad(fechaFin.getSeconds())}`;
 
-const [dupRows] = await pool.query(
-  `
-  SELECT ID_CITA
-  FROM TBL_CITAS
-  WHERE ESTADO <> 'CANCELADA'
-    AND
-    (
-      ID_DOCTOR = ?
-      OR
-      ID_PACIENTE = ?
-    )
-    AND
-    (
-      (? < FECHA_FIN_ESTIMADA)
-      AND
-      (? > FECHA_CITA)
-    )
-  LIMIT 1
-`,
-[
-    doctor,
-    paciente,
-    mysqlFecha,
-    mysqlFin
-]);
+    // Obtener nombres detallados del paciente y doctor para la bitácora
+    const [pacienteInfo] = await pool.query(
+      `SELECT NOMBRES, APELLIDOS FROM TBL_PACIENTE WHERE ID_PACIENTE = ?`,
+      [paciente]
+    );
+    const [doctorInfo] = await pool.query(
+      `SELECT NOMBRE_USUARIO FROM TBL_MS_USUARIO WHERE ID_USUARIO = ?`,
+      [doctor]
+    );
 
-if (dupRows.length > 0) {
-  return res.status(409).json({
-    success: false,
-    code: "DUPLICATE_CITA",
-    message:
-      "Ya existe una cita programada para ese paciente o doctor en ese horario."
-  });
-}
+    const nombrePacienteStr = pacienteInfo.length > 0 ? `${pacienteInfo[0].NOMBRES} ${pacienteInfo[0].APELLIDOS}` : `ID ${paciente}`;
+    const nombreDoctorStr = doctorInfo.length > 0 ? doctorInfo[0].NOMBRE_USUARIO : `ID ${doctor}`;
+
+    const [dupRows] = await pool.query(
+      `
+      SELECT ID_CITA
+      FROM TBL_CITAS
+      WHERE ESTADO <> 'CANCELADA'
+        AND
+        (
+          ID_DOCTOR = ?
+          OR
+          ID_PACIENTE = ?
+        )
+        AND
+        (
+          (? < FECHA_FIN_ESTIMADA)
+          AND
+          (? > FECHA_CITA)
+        )
+      LIMIT 1
+    `,
+      [doctor, paciente, mysqlFecha, mysqlFin]
+    );
+
+    if (dupRows.length > 0) {
+      return res.status(409).json({
+        success: false,
+        code: "DUPLICATE_CITA",
+        message: "Ya existe una cita programada para ese paciente o doctor en ese horario.",
+      });
+    }
 
     const idUsuarioCreador =
       req.user && req.user.ID_USUARIO ? req.user.ID_USUARIO : 1;
@@ -194,7 +193,7 @@ if (dupRows.length > 0) {
 
     const [result] = await pool.query(
       `INSERT INTO TBL_CITAS (ID_PACIENTE, ID_DOCTOR, FECHA_CITA, FECHA_FIN_ESTIMADA, DURACION_ESTIMADA_MIN, MOTIVO_CONSULTA, ESTADO, TIPO_CITA, PRIORIDAD, CANAL_REGISTRO, ID_USUARIOCREADOR, USUARIO_CREACION)
-       VALUES (?, ?, ?, ?, ?, ?, 'PROGRAMADA', ?, ?, ?, ?, ?)`,
+        VALUES (?, ?, ?, ?, ?, ?, 'PROGRAMADA', ?, ?, ?, ?, ?)`,
       [
         paciente,
         doctor,
@@ -213,7 +212,7 @@ if (dupRows.length > 0) {
     await registrarBitacora({
       usuario: usuarioCreacionStr,
       accion: "CREACION_CITA",
-      descripcion: `Creada cita ID ${result.insertId} paciente ${paciente} doctor ${doctor}`,
+      descripcion: `El usuario '${usuarioCreacionStr}' creó la cita ID ${result.insertId} para el paciente '${nombrePacienteStr}' (ID: ${paciente}) con el doctor '${nombreDoctorStr}' (ID: ${doctor})`,
       modulo: "CITAS",
       idRegistro: result.insertId,
       tabla: "TBL_CITAS",
@@ -279,6 +278,17 @@ async function handleCambiarEstado(req, res) {
         .json({ success: false, message: "Parámetros requeridos" });
 
     const usuario = req.user ? req.user.USUARIO : "SISTEMA";
+
+    // Obtener datos de la cita, paciente y doctor para detallar la bitácora
+    const [citaInfo] = await pool.query(
+      `SELECT c.ID_PACIENTE, c.ID_DOCTOR, p.NOMBRES, p.APELLIDOS, d.NOMBRE_USUARIO 
+       FROM TBL_CITAS c
+       INNER JOIN TBL_PACIENTE p ON c.ID_PACIENTE = p.ID_PACIENTE
+       INNER JOIN TBL_MS_USUARIO d ON c.ID_DOCTOR = d.ID_USUARIO
+       WHERE c.ID_CITA = ?`,
+      [idCita]
+    );
+
     const [result] = await pool.query(
       `UPDATE TBL_CITAS SET ESTADO = ?, FECHA_MODIFICACION = CURRENT_TIMESTAMP, USUARIO_MODIFICACION = ? WHERE ID_CITA = ?`,
       [nuevoEstado, usuario, idCita]
@@ -288,10 +298,16 @@ async function handleCambiarEstado(req, res) {
         .status(404)
         .json({ success: false, message: "Cita no encontrada" });
 
+    let descripcionBitacora = `El usuario '${usuario}' cambió el estado de la cita ID ${idCita} a '${nuevoEstado}'`;
+    if (citaInfo.length > 0) {
+      const { NOMBRES, APELLIDOS, NOMBRE_USUARIO, ID_PACIENTE, ID_DOCTOR } = citaInfo[0];
+      descripcionBitacora = `El usuario '${usuario}' cambió el estado de la cita ID ${idCita} del paciente '${NOMBRES} ${APELLIDOS}' (ID: ${ID_PACIENTE}) con el doctor '${NOMBRE_USUARIO}' (ID: ${ID_DOCTOR}) a '${nuevoEstado}'`;
+    }
+
     await registrarBitacora({
       usuario,
       accion: "CAMBIO_ESTADO_CITA",
-      descripcion: `Cita ${idCita} -> ${nuevoEstado}`,
+      descripcion: descripcionBitacora,
       modulo: "CITAS",
       idRegistro: idCita,
       tabla: "TBL_CITAS",
@@ -318,7 +334,6 @@ async function handleCambiarEstado(req, res) {
     });
   }
 }
-
 
 // EDITAR CITA
 router.post("/editar", async (req, res) => {
@@ -372,6 +387,19 @@ router.post("/editar", async (req, res) => {
       fechaFin.getMinutes()
     )}:${pad(fechaFin.getSeconds())}`;
 
+    // Obtener nombres detallados del paciente y doctor para la bitácora
+    const [pacienteInfo] = await pool.query(
+      `SELECT NOMBRES, APELLIDOS FROM TBL_PACIENTE WHERE ID_PACIENTE = ?`,
+      [paciente]
+    );
+    const [doctorInfo] = await pool.query(
+      `SELECT NOMBRE_USUARIO FROM TBL_MS_USUARIO WHERE ID_USUARIO = ?`,
+      [doctor]
+    );
+
+    const nombrePacienteStr = pacienteInfo.length > 0 ? `${pacienteInfo[0].NOMBRES} ${pacienteInfo[0].APELLIDOS}` : `ID ${paciente}`;
+    const nombreDoctorStr = doctorInfo.length > 0 ? doctorInfo[0].NOMBRE_USUARIO : `ID ${doctor}`;
+
     // Verificar duplicados (excepto la misma cita)
     const [dupRows] = await pool.query(
       `
@@ -397,7 +425,7 @@ router.post("/editar", async (req, res) => {
       return res.status(409).json({
         success: false,
         code: "DUPLICATE_CITA",
-        message: "Ya existe una cita programada para ese paciente o doctor en ese horario."
+        message: "Ya existe una cita programada para ese paciente o doctor en ese horario.",
       });
     }
 
@@ -444,7 +472,7 @@ router.post("/editar", async (req, res) => {
     await registrarBitacora({
       usuario: usuario,
       accion: "EDICION_CITA",
-      descripcion: `Editada cita ID ${idCita}`,
+      descripcion: `El usuario '${usuario}' editó la cita ID ${idCita} para el paciente '${nombrePacienteStr}' (ID: ${paciente}) con el doctor '${nombreDoctorStr}' (ID: ${doctor})`,
       modulo: "CITAS",
       idRegistro: idCita,
       tabla: "TBL_CITAS",
@@ -490,9 +518,13 @@ router.delete("/eliminar/:id", async (req, res) => {
 
     const usuario = req.user ? req.user.USUARIO : "SISTEMA";
 
-    // Verificar que la cita existe
+    // Verificar que la cita existe y obtener datos del paciente y doctor
     const [cita] = await pool.query(
-      `SELECT ID_CITA, ESTADO FROM TBL_CITAS WHERE ID_CITA = ?`,
+      `SELECT c.ID_CITA, c.ESTADO, c.ID_PACIENTE, c.ID_DOCTOR, p.NOMBRES, p.APELLIDOS, d.NOMBRE_USUARIO 
+       FROM TBL_CITAS c
+       INNER JOIN TBL_PACIENTE p ON c.ID_PACIENTE = p.ID_PACIENTE
+       INNER JOIN TBL_MS_USUARIO d ON c.ID_DOCTOR = d.ID_USUARIO
+       WHERE c.ID_CITA = ?`,
       [idCita]
     );
 
@@ -502,6 +534,8 @@ router.delete("/eliminar/:id", async (req, res) => {
         message: "Cita no encontrada"
       });
     }
+
+    const { ID_PACIENTE, ID_DOCTOR, NOMBRES, APELLIDOS, NOMBRE_USUARIO } = cita[0];
 
     // Eliminar la cita
     const [result] = await pool.query(
@@ -519,7 +553,7 @@ router.delete("/eliminar/:id", async (req, res) => {
     await registrarBitacora({
       usuario: usuario,
       accion: "ELIMINACION_CITA",
-      descripcion: `Eliminada cita ID ${idCita}`,
+      descripcion: `El usuario '${usuario}' eliminó la cita ID ${idCita} del paciente '${NOMBRES} ${APELLIDOS}' (ID: ${ID_PACIENTE}) con el doctor '${NOMBRE_USUARIO}' (ID: ${ID_DOCTOR})`,
       modulo: "CITAS",
       idRegistro: idCita,
       tabla: "TBL_CITAS",
@@ -550,7 +584,6 @@ router.delete("/eliminar/:id", async (req, res) => {
     });
   }
 });
-
 
 router.post("/cambiar-estado", handleCambiarEstado);
 router.post("/estado", handleCambiarEstado); // alias (frontend antiguo)

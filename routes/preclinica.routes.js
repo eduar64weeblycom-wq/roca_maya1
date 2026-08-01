@@ -49,29 +49,6 @@ function tieneInfoMinima(pre) {
 
 router.get("/", async (req, res) => {
   try {
-    await registrarBitacora({
-      usuario:
-        req.user
-          ? req.user.USUARIO
-          : "SISTEMA",
-
-      accion:
-        "ACCESO_PRECLINICA",
-
-      descripcion:
-        "Acceso a la vista de preclínica",
-
-      modulo:
-        "PRECLINICA",
-
-      tabla:
-        "TBL_PRECLINICA",
-
-      estado:
-        "EXITO",
-
-      req,
-    });
 
     res.render("preclinica", {
       title:
@@ -88,7 +65,6 @@ router.get("/", async (req, res) => {
       .send("Error interno");
   }
 });
-
 // ============================================================
 // GET /preclinica/api/datos
 // Obtener citas y preclínicas
@@ -926,13 +902,6 @@ router.delete(
       let nuevoEstado =
         estadoAnterior;
 
-      /*
-       * Si la cita ya había avanzado a CONSULTA_MEDICA,
-       * al eliminar la preclínica vuelve a PRECLINICA.
-       *
-       * Si la cita está CANCELADA, NO_ASISTIO, FINALIZADA
-       * u otro estado, su estado se conserva.
-       */
       if (
         estadoAnterior ===
         "CONSULTA_MEDICA"
@@ -1418,7 +1387,7 @@ router.get(
 
 // ============================================================
 // DELETE /citas/eliminar/:idCita
-// Eliminar una cita completa (NUEVA RUTA AGREGADA)
+// Eliminar una cita completa (RUTA CORREGIDA)
 // ============================================================
 
 router.delete(
@@ -1620,7 +1589,7 @@ router.delete(
         .json({
           success: false,
           message:
-            "Error eliminando la cita: " +
+            "Error eliminando cita: " +
             err.message,
         });
     } finally {

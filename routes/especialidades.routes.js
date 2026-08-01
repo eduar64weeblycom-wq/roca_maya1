@@ -106,17 +106,6 @@ async function registrarErrorBitacora({
 
 router.get("/", async (req, res) => {
   try {
-    await registrarEventoBitacora({
-      usuario: getUsuario(req),
-      accion: "ACCESO_ESPECIALIDADES",
-      descripcion:
-        "Acceso a la vista de especialidades médicas",
-      modulo: "ESPECIALIDADES",
-      tabla: "TBL_ESPECIALIDADES",
-      estado: "EXITO",
-      req
-    });
-
     res.render("especialidades", {
       title: "Especialidades Médicas"
     });
@@ -138,13 +127,13 @@ router.get("/", async (req, res) => {
    RELACIÓN UTILIZADA:
 
    TBL_ESPECIALIDADES
-          ↓
+         ↓
    TBL_DOCTOR_ESPECIALIDAD
-          ↓
+         ↓
    TBL_MS_USUARIO
-          ↓
+         ↓
    TBL_CITAS
-          ↓
+         ↓
    TBL_PACIENTE
 
    IMPORTANTE:

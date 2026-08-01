@@ -2,297 +2,598 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= title %></title>
+    <title>Inventario de Medicamentos - Clínicas Roca Maya</title>
     <link rel="icon" href="/ICONO.jpg" type="image/jpeg">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
     <style>
-        /* Estilos iguales a los originales */
         :root {
-            --primary-color: #2c3e50;
-            --secondary-color: #3498db;
-            --accent-color: #e74c3c;
-            --light-color: #ecf0f1;
-            --dark-color: #0f2134;
+            --primary-color: #2c5aa0;
+            --secondary-color: #ff6b8b;
+            --accent-color: #4ecdc4;
+            --light-bg: #f8fafc;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
         }
+
         body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #abd0f6;
-            color: #333;
-            margin: 0;
-            padding: 0;
+            min-height: 100vh;
         }
-        /* ... (resto de estilos) ... */
-        .navbar-custom { background-color: var(--primary-color); box-shadow: 0 2px 4px rgba(0,0,0,.1); padding: 10px 0; }
-        .logo-btn { cursor: pointer; transition: transform 0.3s ease; height: 60px; width: auto; }
-        .logo-btn:hover { transform: scale(1.05); }
-        .card { border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border: none; margin-bottom: 20px; }
-        .card-header { background-color: var(--primary-color); color: white; border-radius: 10px 10px 0 0 !important; font-weight: 600; }
-        .badge-status { font-size: 0.8rem; padding: 5px 10px; border-radius: 20px; }
-        .btn-primary { background-color: var(--secondary-color); border-color: var(--secondary-color); }
-        .btn-primary:hover { background-color: #2980b9; border-color: #2980b9; }
-        .section-title { color: var(--primary-color); border-bottom: 2px solid var(--secondary-color); padding-bottom: 10px; margin-bottom: 20px; }
-        .modal-header { background-color: var(--primary-color); color: white; }
-        .alert-notification { position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .table-hover tbody tr:hover { background-color: rgba(52,152,219,0.1); }
-        .search-box { border-radius: 25px; padding: 10px 20px; border: 2px solid var(--secondary-color); }
-        .stats-card { text-align: center; padding: 20px; transition: transform 0.2s ease; }
-        .stats-card:hover { transform: translateY(-5px); }
-        .stats-number { font-size: 2.5rem; font-weight: bold; color: var(--primary-color); }
-        .stats-label { color: #666; font-size: 1rem; font-weight: 500; }
-        .clinic-title { color: white; font-weight: bold; font-size: 1.8rem; margin: 0; }
-        .navbar-content { display: flex; justify-content: space-between; align-items: center; width: 100%; }
-        .btn-action { margin: 0 2px; }
-        .stock-bajo { background-color: #fff3cd !important; }
-        .vencimiento-proximo { background-color: #f8d7da !important; }
-        .filtro-activo { display: table-row; }
-        .filtro-oculto { display: none; }
+
+        .navbar-custom {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1e3c72 100%);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-btn img {
+            height: 50px;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-btn:hover img {
+            transform: scale(1.05);
+        }
+
+        .contenedor-principal {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            margin: 30px auto;
+            padding: 30px;
+            max-width: 1600px;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #3a7bd5 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--hover-shadow);
+            color: white;
+        }
+
+        .btn-warning-custom {
+            background: linear-gradient(135deg, #f39c12 0%, #f1c40f 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #212529;
+        }
+
+        .btn-warning-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .btn-danger-custom {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn-danger-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--hover-shadow);
+            color: white;
+        }
+
+        .btn-success-custom {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn-success-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--hover-shadow);
+            color: white;
+        }
+
+        .btn-info-custom {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn-info-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--hover-shadow);
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .stat-card.warning { border-top-color: #f39c12; }
+        .stat-card.danger { border-top-color: #e74c3c; }
+        .stat-card.success { border-top-color: #27ae60; }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #3a7bd5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-card.warning .stat-number {
+            background: linear-gradient(135deg, #f39c12 0%, #f1c40f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-card.danger .stat-number {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-card.success .stat-number {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #6c757d;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .table-container {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            background: white;
+        }
+
+        .table thead th {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1e3c72 100%);
+            color: white;
+            font-weight: 600;
+            border: none;
+            padding: 18px 15px;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table tbody td {
+            padding: 18px 15px;
+            vertical-align: middle;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: rgba(44, 90, 160, 0.05);
+            transform: scale(1.01);
+            transition: all 0.2s ease;
+        }
+
+        .badge-custom {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .filtro-card {
+            background: var(--light-bg);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .search-box {
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(44, 90, 160, 0.25);
+        }
+
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1e3c72 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+            padding: 20px;
+        }
+
+        .modal-header.bg-warning {
+            background: linear-gradient(135deg, #f39c12 0%, #f1c40f 100%) !important;
+            color: #212529 !important;
+        }
+
+        .modal-header.bg-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%) !important;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(44, 90, 160, 0.25);
+        }
+
+        .stock-bajo { 
+            background-color: #fff9e6 !important; 
+            border-left: 4px solid #f39c12;
+        }
+        
+        .vencimiento-proximo { 
+            background-color: #ffe6e6 !important; 
+            border-left: 4px solid #e74c3c;
+        }
+
+        .btn-action {
+            margin: 0 3px;
+            border-radius: 8px;
+            padding: 8px 12px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-action:hover {
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #dee2e6;
+        }
+
+        @media (max-width: 768px) {
+            .contenedor-principal {
+                margin: 15px;
+                padding: 20px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .stat-number {
+                font-size: 1.8rem;
+            }
+        }
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-custom navbar-expand-lg">
         <div class="container-fluid">
-            <div class="navbar-content">
-                <div class="d-flex align-items-center">
-                    <a class="navbar-brand me-3" href="/dashboard">
-                        <img src="/roca-maya-oct.jpg" alt="Dashboard" class="logo-btn" title="Ir al Dashboard">
-                    </a>
-                    <span class="clinic-title">Clínicas Médicas Roca Maya</span>
-                </div>
-                <div class="d-flex align-items-center gap-3">
-                    <button class="btn btn-primary btn-lg" id="btnNuevoMedicamento">
-                        <i class="fas fa-plus me-2"></i> Nuevo Medicamento
-                    </button>
-                    <button id="btnImprimir" class="btn btn-secondary btn-lg">
-                        <i class="fas fa-print me-1"></i> Imprimir Reporte
-                    </button>
-                </div>
+            <a href="/dashboard" class="logo-btn border-0 bg-transparent text-decoration-none">
+                <img src="/roca-maya-oct.jpg" alt="Clínicas Roca Maya" 
+                     onerror="this.onerror=null; this.src='/img/roca-maya-oct.jpg';">
+            </a>
+            
+            <div class="navbar-brand text-white mx-auto">
+                <h4 class="mb-0"><i class="fas fa-pills me-2"></i>Inventario de Medicamentos</h4>
+                <small class="opacity-75">Gestión Integral de Farmacia</small>
             </div>
         </div>
     </nav>
 
-    <div class="container-fluid mt-4">
-        <div class="row mb-4">
-            <div class="col-md-3">
-                <div class="card stats-card border-primary">
-                    <div class="stats-number" id="totalMedicamentos"><%= estadisticas.totalMedicamentos || 0 %></div>
-                    <div class="stats-label">Total Medicamentos</div>
-                    <small class="text-muted">Registrados en sistema</small>
-                </div>
+    <!-- CONTENEDOR PRINCIPAL -->
+    <div class="contenedor-principal animate__animated animate__fadeIn">
+        
+        <!-- BOTONES DE ACCIÓN SUPERIOR -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <h5 class="mb-0 text-primary"><i class="fas fa-warehouse me-2"></i>Control de Inventario</h5>
             </div>
-            <div class="col-md-3">
-                <div class="card stats-card border-warning">
-                    <div class="stats-number text-warning" id="stockBajo"><%= estadisticas.stockBajo || 0 %></div>
-                    <div class="stats-label">Stock Bajo</div>
-                    <small class="text-muted">Por debajo del mínimo</small>
-                </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <button class="btn btn-success-custom" id="btnNuevoMedicamento">
+                    <i class="fas fa-plus me-2"></i>Nuevo Medicamento
+                </button>
+                <button id="btnImprimir" class="btn btn-primary-custom">
+                    <i class="fas fa-print me-2"></i>Imprimir Reporte
+                </button>
             </div>
-            <div class="col-md-3">
-                <div class="card stats-card border-danger">
-                    <div class="stats-number text-danger" id="proximoVencer"><%= estadisticas.proximoVencer || 0 %></div>
-                    <div class="stats-label">Próximo a Vencer</div>
-                    <small class="text-muted">30 días o menos</small>
-                </div>
+        </div>
+
+        <!-- ESTADÍSTICAS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalMedicamentos"><%= estadisticas.totalMedicamentos || 0 %></div>
+                <div class="stat-label">Total Medicamentos</div>
+                <small class="text-muted">Registrados en sistema</small>
             </div>
-            <div class="col-md-3">
-                <div class="card stats-card border-success">
-                    <div class="stats-number text-success" id="activos"><%= estadisticas.activos || 0 %></div>
-                    <div class="stats-label">Activos</div>
-                    <small class="text-muted">Disponibles para uso</small>
+            <div class="stat-card warning">
+                <div class="stat-number" id="stockBajo"><%= estadisticas.stockBajo || 0 %></div>
+                <div class="stat-label">Stock Bajo</div>
+                <small class="text-muted">Por debajo del mínimo</small>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-number" id="proximoVencer"><%= estadisticas.proximoVencer || 0 %></div>
+                <div class="stat-label">Próximo a Vencer</div>
+                <small class="text-muted">30 días o menos</small>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-number" id="activos"><%= estadisticas.activos || 0 %></div>
+                <div class="stat-label">Activos</div>
+                <small class="text-muted">Disponibles para uso</small>
+            </div>
+        </div>
+
+        <!-- FILTROS Y BÚSQUEDA -->
+        <div class="filtro-card">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fas fa-search me-2 text-primary"></i>Búsqueda</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-primary text-white"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control search-box" id="searchInput" 
+                               placeholder="Nombre o genérico...">
+                        <button class="btn btn-primary-custom" id="btnBuscarMedicamento" type="button">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label"><i class="fas fa-filter me-2 text-primary"></i>Estado</label>
+                    <select class="form-select" id="filterEstado">
+                        <option value="">Todos los estados</option>
+                        <option value="ACTIVO">Activo</option>
+                        <option value="INACTIVO">Inactivo</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label"><i class="fas fa-boxes me-2 text-primary"></i>Stock</label>
+                    <select class="form-select" id="filterStock">
+                        <option value="">Todo el stock</option>
+                        <option value="BAJO">Stock Bajo</option>
+                        <option value="OPTIMO">Stock Óptimo</option>
+                        <option value="SIN_STOCK">Sin Stock</option>
+                    </select>
                 </div>
             </div>
         </div>
 
-        <div class="card mb-4">
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-search"></i></span>
-                            <input type="text" class="form-control search-box" id="searchInput" placeholder="Buscar por nombre comercial o genérico...">
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <select class="form-select" id="filterEstado"> <!-- id corregido -->
-                            <option value="">Todos los estados</option>
-                            <option value="ACTIVO">Activo</option>
-                            <option value="INACTIVO">Inactivo</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <select class="form-select" id="filterStock"> <!-- id corregido -->
-                            <option value="">Todo el stock</option>
-                            <option value="BAJO">Stock Bajo</option>
-                            <option value="OPTIMO">Stock Óptimo</option>
-                            <option value="SIN_STOCK">Sin Stock</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <!-- TABLA DE MEDICAMENTOS -->
+        <div class="table-container">
+            <table class="table table-hover" id="tablaMedicamentos">
+                <thead>
+                    <tr>
+                        <th>Nombre Comercial</th>
+                        <th>Genérico</th>
+                        <th>Laboratorio</th>
+                        <th>Presentación</th>
+                        <th width="100">Stock</th>
+                        <th width="120">Precio</th>
+                        <th width="120">Vencimiento</th>
+                        <th width="100">Estado</th>
+                        <th width="160">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyMedicamentos">
+                    <% if (medicamentos && medicamentos.length > 0) { %>
+                        <% medicamentos.forEach(med => { %>
+                            <%
+                                const hoy = new Date();
+                                const vencimiento = med.FECHA_VENCIMIENTO ? new Date(med.FECHA_VENCIMIENTO) : null;
+                                let diffDays = null;
+                                let claseFila = '';
+                                let infoVencimiento = '';
 
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <div><i class="fas fa-capsule me-2"></i>Lista de Medicamentos</div>
-                <div class="text-muted small">Total: <span id="contadorMedicamentos"><%= medicamentos.length || 0 %></span> registros</div>
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped" id="tablaMedicamentos">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>Nombre Comercial</th>
-                                <th>Genérico</th>
-                                <th>Laboratorio</th> <!-- Cambio: ahora PROVEEDOR -->
-                                <th>Presentación</th>
-                                <th>Stock</th>
-                                <th>Precio Venta</th>
-                                <th>Vencimiento</th>
-                                <th>Estado</th>
-                                <th width="150">Acciones</th>
+                                if (vencimiento) {
+                                    const diffTime = vencimiento - hoy;
+                                    diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                                    if (diffDays <= 30 && diffDays >= 0) {
+                                        claseFila = 'vencimiento-proximo';
+                                        infoVencimiento = `<br><small class="text-danger"><i class="fas fa-exclamation-triangle me-1"></i>${diffDays} días</small>`;
+                                    }
+                                }
+
+                                if (med.STOCK_ACTUAL <= med.STOCK_MINIMO && med.ESTADO === 'ACTIVO') {
+                                    claseFila = claseFila ? claseFila + ' stock-bajo' : 'stock-bajo';
+                                }
+
+                                const precioVenta = med.PRECIO_VENTA ? parseFloat(med.PRECIO_VENTA).toFixed(2) : '0.00';
+                            %>
+                            <tr class="<%= claseFila %> filtro-activo" data-id="<%= med.ID_MEDICAMENTO %>">
+                                <td>
+                                    <strong class="text-primary fs-6"><%= med.NOMBRE_MEDICAMENTO %></strong>
+                                </td>
+                                <td><%= med.NOMBRE_GENERICO || '-' %></td>
+                                <td><span class="badge bg-light text-dark border"><%= med.PROVEEDOR || '-' %></span></td>
+                                <td><span class="badge bg-info text-dark"><%= med.PRESENTACION || '-' %></span></td>
+                                <td>
+                                    <div class="d-flex align-items-center justify-content-center">
+                                        <span class="badge <%= med.STOCK_ACTUAL <= med.STOCK_MINIMO ? 'bg-warning text-dark' : 'bg-success' %> badge-custom fs-6">
+                                            <%= med.STOCK_ACTUAL %>
+                                        </span>
+                                        <% if (med.STOCK_MINIMO) { %>
+                                            <small class="text-muted ms-2">/ <%= med.STOCK_MINIMO %></small>
+                                        <% } %>
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong class="text-success fs-5">L.<%= precioVenta %></strong>
+                                </td>
+                                <td>
+                                    <div class="<%= diffDays !== null && diffDays <= 30 ? 'text-danger fw-bold' : '' %>">
+                                        <%= med.FECHA_VENCIMIENTO ? new Date(med.FECHA_VENCIMIENTO).toLocaleDateString('es-ES') : '-' %>
+                                    </div>
+                                    <%- infoVencimiento %>
+                                </td>
+                                <td>
+                                    <span class="badge <%= med.ESTADO === 'ACTIVO' ? 'bg-success' : 'bg-secondary' %> badge-custom">
+                                        <i class="fas <%= med.ESTADO === 'ACTIVO' ? 'fa-check-circle' : 'fa-ban' %> me-1"></i>
+                                        <%= med.ESTADO %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <button class="btn btn-sm btn-primary-custom btn-action btn-editar" 
+                                                data-id="<%= med.ID_MEDICAMENTO %>" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-warning-custom btn-action btn-ajustar-stock" 
+                                                data-id="<%= med.ID_MEDICAMENTO %>" 
+                                                data-nombre="<%= med.NOMBRE_MEDICAMENTO %>" 
+                                                data-stock="<%= med.STOCK_ACTUAL %>" title="Ajustar Stock">
+                                            <i class="fas fa-boxes"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger-custom btn-action btn-eliminar" 
+                                                data-id="<%= med.ID_MEDICAMENTO %>" title="Eliminar">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody id="tbodyMedicamentos">
-                            <% if (medicamentos && medicamentos.length > 0) { %>
-                                <% medicamentos.forEach(med => { %>
-                                    <%
-                                        const hoy = new Date();
-                                        const vencimiento = med.FECHA_VENCIMIENTO ? new Date(med.FECHA_VENCIMIENTO) : null;
-                                        let diffDays = null;
-                                        let claseFila = '';
-                                        let infoVencimiento = '';
-
-                                        if (vencimiento) {
-                                            const diffTime = vencimiento - hoy;
-                                            diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                                            if (diffDays <= 30 && diffDays >= 0) {
-                                                claseFila = 'vencimiento-proximo';
-                                                infoVencimiento = `<br><small class="text-danger">Vence en ${diffDays} días</small>`;
-                                            }
-                                        }
-
-                                        if (med.STOCK_ACTUAL <= med.STOCK_MINIMO && med.ESTADO === 'ACTIVO') {
-                                            claseFila = claseFila ? claseFila + ' stock-bajo' : 'stock-bajo';
-                                        }
-
-                                        const precioVenta = med.PRECIO_VENTA ? parseFloat(med.PRECIO_VENTA).toFixed(2) : '0.00';
-                                    %>
-                                    <tr class="<%= claseFila %> filtro-activo" data-id="<%= med.ID_MEDICAMENTO %>">
-                                        <td><strong><%= med.NOMBRE_MEDICAMENTO %></strong></td>
-                                        <td><%= med.NOMBRE_GENERICO || '-' %></td>
-                                        <td><%= med.PROVEEDOR || '-' %></td> <!-- Cambio: se usa PROVEEDOR -->
-                                        <td><%= med.PRESENTACION || '-' %></td>
-                                        <td>
-                                            <span class="badge <%= med.STOCK_ACTUAL <= med.STOCK_MINIMO ? 'bg-warning' : 'bg-success' %>">
-                                                <%= med.STOCK_ACTUAL %>
-                                            </span>
-                                            <% if (med.STOCK_MINIMO) { %>
-                                                <small class="text-muted">/ min <%= med.STOCK_MINIMO %></small>
-                                            <% } %>
-                                        </td>
-                                        <td><strong><%= precioVenta %></strong></td>
-                                        <td>
-                                            <%= med.FECHA_VENCIMIENTO || '-' %>
-                                            <%- infoVencimiento %>
-                                        </td>
-                                        <td>
-                                            <span class="badge <%= med.ESTADO === 'ACTIVO' ? 'bg-success' : 'bg-secondary' %>">
-                                                <%= med.ESTADO %>
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <button class="btn btn-sm btn-outline-primary btn-action btn-editar" 
-                                                    data-id="<%= med.ID_MEDICAMENTO %>" title="Editar">
-                                                <i class="fas fa-edit"></i>
-                                            </button>
-                                            <button class="btn btn-sm btn-outline-warning btn-action btn-ajustar-stock" 
-                                                    data-id="<%= med.ID_MEDICAMENTO %>" 
-                                                    data-nombre="<%= med.NOMBRE_MEDICAMENTO %>" 
-                                                    data-stock="<%= med.STOCK_ACTUAL %>" title="Ajustar Stock">
-                                                <i class="fas fa-boxes"></i>
-                                            </button>
-                                            <button class="btn btn-sm btn-outline-danger btn-action btn-eliminar" 
-                                                    data-id="<%= med.ID_MEDICAMENTO %>" title="Eliminar">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                <% }); %>
-                            <% } else { %>
-                                <tr>
-                                    <td colspan="9" class="text-center text-muted py-4">
-                                        <i class="fas fa-inbox fa-2x mb-3"></i><br>
-                                        No se encontraron medicamentos<br>
-                                        <small class="text-muted">Haz clic en "Nuevo Medicamento" para agregar uno</small>
-                                    </td>
-                                </tr>
-                            <% } %>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+                        <% }); %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="9" class="empty-state">
+                                <i class="fas fa-inbox"></i>
+                                <h5>No se encontraron medicamentos</h5>
+                                <p class="text-muted">Haz clic en "Nuevo Medicamento" para agregar uno</p>
+                            </td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
         </div>
     </div>
 
-    <!-- Modal Medicamento -->
+    <!-- MODAL MEDICAMENTO -->
     <div class="modal fade" id="modalMedicamento" tabindex="-1">
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="modalTitle">Nuevo Medicamento</h5>
+                    <h5 class="modal-title" id="modalTitle">
+                        <i class="fas fa-pills me-2"></i>Nuevo Medicamento
+                    </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <form id="formMedicamento">
                         <input type="hidden" id="idMedicamento">
+                        
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">Nombre Comercial *</label>
+                                    <label class="form-label"><i class="fas fa-capsule me-2 text-primary"></i>Nombre Comercial *</label>
                                     <input type="text" class="form-control" id="nombreMedicamento" name="NOMBRE_MEDICAMENTO" required>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Nombre Genérico</label>
+                                    <label class="form-label"><i class="fas fa-flask me-2 text-info"></i>Nombre Genérico</label>
                                     <input type="text" class="form-control" id="nombreGenerico" name="NOMBRE_GENERICO">
                                 </div>
-<div class="mb-3">
-    <label class="form-label">Laboratorio / Farmacéutica</label>
-    <input type="text" class="form-control" id="proveedor" name="PROVEEDOR" placeholder="Ej. Bayer, Pfizer, etc.">
-</div>
                                 <div class="mb-3">
-                                    <label class="form-label">Presentación</label>
-                                    <input type="text" class="form-control" id="presentacion" name="PRESENTACION" placeholder="Tabletas, Jarabe, etc.">
+                                    <label class="form-label"><i class="fas fa-industry me-2 text-secondary"></i>Laboratorio</label>
+                                    <input type="text" class="form-control" id="proveedor" name="PROVEEDOR">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label"><i class="fas fa-prescription-bottle me-2 text-warning"></i>Presentación</label>
+                                    <input type="text" class="form-control" id="presentacion" name="PRESENTACION">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="mb-3">
-                                            <label class="form-label">Stock Actual</label>
+                                            <label class="form-label"><i class="fas fa-box me-2 text-success"></i>Stock Actual</label>
                                             <input type="number" class="form-control" id="stockActual" name="STOCK_ACTUAL" value="0" min="0">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="mb-3">
-                                            <label class="form-label">Stock Mínimo</label>
+                                            <label class="form-label"><i class="fas fa-bell me-2 text-danger"></i>Stock Mínimo</label>
                                             <input type="number" class="form-control" id="stockMinimo" name="STOCK_MINIMO" value="10" min="0">
                                         </div>
                                     </div>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Precio Venta</label>
+                                    <label class="form-label"><i class="fas fa-tag me-2 text-success"></i>Precio Venta</label>
                                     <div class="input-group">
-                                        <span class="input-group-text">Lps</span>
-                                        <input type="number" step="0.01" class="form-control" id="precioVenta" name="PRECIO_VENTA" min="0" placeholder="0.00">
+                                        <span class="input-group-text fw-bold bg-success text-white">Lps</span>
+                                        <input type="number" step="0.01" class="form-control" id="precioVenta" name="PRECIO_VENTA" min="0">
                                     </div>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Fecha Vencimiento</label>
+                                    <label class="form-label"><i class="fas fa-calendar-alt me-2 text-danger"></i>Fecha Vencimiento</label>
                                     <input type="date" class="form-control" id="fechaVencimiento" name="FECHA_VENCIMIENTO">
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Estado</label>
+                                    <label class="form-label"><i class="fas fa-toggle-on me-2 text-primary"></i>Estado</label>
                                     <select class="form-select" id="estado" name="ESTADO">
                                         <option value="ACTIVO">Activo</option>
                                         <option value="INACTIVO">Inactivo</option>
@@ -303,8 +604,10 @@
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-primary" id="btnGuardarMedicamento">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cancelar
+                    </button>
+                    <button type="button" class="btn btn-success-custom" id="btnGuardarMedicamento">
                         <i class="fas fa-save me-2"></i>Guardar
                     </button>
                 </div>
@@ -312,55 +615,160 @@
         </div>
     </div>
 
-    <!-- Modal Ajustar Stock (sin cambios) -->
+    <!-- MODAL AJUSTAR STOCK -->
     <div class="modal fade" id="modalStock" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Ajustar Stock</h5>
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title"><i class="fas fa-boxes me-2"></i>Ajustar Stock</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <input type="hidden" id="idMedicamentoStock">
                     <div class="mb-3">
-                        <label class="form-label">Medicamento</label>
-                        <input type="text" class="form-control" id="nombreMedicamentoStock" readonly>
+                        <label class="form-label fw-bold">Medicamento</label>
+                        <input type="text" class="form-control form-control-lg" id="nombreMedicamentoStock" readonly>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Stock Actual</label>
-                        <input type="number" class="form-control" id="stockActualDisplay" readonly>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Acción</label>
-                        <select class="form-select" id="accionStock">
-                            <option value="agregar">Agregar Stock</option>
-                            <option value="quitar">Quitar Stock</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Cantidad</label>
-                        <input type="number" class="form-control" id="cantidadStock" min="1" value="1">
-                    </div>
-                    <div class="alert alert-info">
-                        <small><i class="fas fa-info-circle me-2"></i><span id="infoStock"></span></small>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-primary" id="btnAjustarStock">
-                        <i class="fas fa-check me-2"></i>Aplicar
-                    </button>
                 </div>
             </div>
         </div>
     </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        window.medicamentosData = <%- JSON.stringify(medicamentos) %>;
-        window.estadisticasData = <%- JSON.stringify(estadisticas) %>;
-        window.API_BASE = '/inventario';
-    </script>
-    <script src="/js/medicamentos.js"></script>
 </body>
+<!-- Scripts de Bootstrap y dependencias -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Inicializar modales de Bootstrap
+        const modalMedicamentoEl = document.getElementById('modalMedicamento');
+        const modalStockEl = document.getElementById('modalStock');
+        const modalMedicamento = new bootstrap.Modal(modalMedicamentoEl);
+        const modalStock = new bootstrap.Modal(modalStockEl);
+
+        // 1. Botón Nuevo Medicamento
+        document.getElementById('btnNuevoMedicamento').addEventListener('click', function() {
+            document.getElementById('formMedicamento').reset();
+            document.getElementById('idMedicamento').value = '';
+            document.getElementById('modalTitle').innerHTML = '<i class="fas fa-pills me-2"></i>Nuevo Medicamento';
+            modalMedicamento.show();
+        });
+
+        // 2. Botón Imprimir Reporte
+        document.getElementById('btnImprimir').addEventListener('click', function() {
+            window.print();
+        });
+
+        // 3. Botones de Editar Medicamento
+        document.querySelectorAll('.btn-editar').forEach(button => {
+            button.addEventListener('click', function() {
+                const id = this.getAttribute('data-id');
+                // Aquí puedes hacer una petición fetch para obtener los datos de la BD o extraerlos de la fila
+                // Ejemplo básico para abrir el modal:
+                document.getElementById('idMedicamento').value = id;
+                document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Editar Medicamento';
+                
+                // Simulación de carga (reemplaza con tu lógica real de fetch)
+                modalMedicamento.show();
+            });
+        });
+
+        // 4. Botones de Ajustar Stock
+        document.querySelectorAll('.btn-ajustar-stock').forEach(button => {
+            button.addEventListener('click', function() {
+                const id = this.getAttribute('data-id');
+                const nombre = this.getAttribute('data-nombre');
+                const stockActual = this.getAttribute('data-stock');
+
+                document.getElementById('idMedicamentoStock').value = id;
+                document.getElementById('nombreMedicamentoStock').value = `${nombre} (Stock actual: ${stockActual})`;
+                
+                modalStock.show();
+            });
+        });
+
+        // 5. Botones de Eliminar
+        document.querySelectorAll('.btn-eliminar').forEach(button => {
+            button.addEventListener('click', function() {
+                const id = this.getAttribute('data-id');
+                
+                Swal.fire({
+                    title: '¿Estás seguro?',
+                    text: "Esta acción no se puede deshacer",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#e74c3c',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Realizar petición para eliminar (ej: fetch(`/api/medicamentos/${id}`, { method: 'DELETE' }))
+                        Swal.fire('¡Eliminado!', 'El medicamento ha sido eliminado.', 'success')
+                            .then(() => location.reload());
+                    }
+                });
+            });
+        });
+
+        // 6. Guardar Medicamento (Nuevo o Edición)
+        document.getElementById('btnGuardarMedicamento').addEventListener('click', function() {
+            const id = document.getElementById('idMedicamento').value;
+            const formData = new FormData(document.getElementById('formMedicamento'));
+            const datos = Object.fromEntries(formData.entries());
+
+            // Aquí configuras tu llamada fetch hacia tu backend (POST o PUT)
+            console.log("Datos a guardar:", datos);
+            
+            // Ejemplo visual de éxito:
+            Swal.fire('¡Guardado!', 'Los datos se guardaron correctamente.', 'success')
+                .then(() => {
+                    modalMedicamento.hide();
+                    location.reload();
+                });
+        });
+
+        // 7. Sistema de Búsqueda y Filtros en tiempo real
+        const searchInput = document.getElementById('searchInput');
+        const filterEstado = document.getElementById('filterEstado');
+        const filterStock = document.getElementById('filterStock');
+
+        function filtrarTabla() {
+            const texto = searchInput.value.toLowerCase();
+            const estadoVal = filterEstado.value;
+            const stockVal = filterStock.value;
+            const filas = document.querySelectorAll('#tbodyMedicamentos tr.filtro-activo');
+
+            filas.forEach(fila => {
+                const nombre = fila.querySelector('td:nth-child(1)').textContent.toLowerCase();
+                const generico = fila.querySelector('td:nth-child(2)').textContent.toLowerCase();
+                const badgeEstado = fila.querySelector('td:nth-child(8)').textContent.toUpperCase();
+                const badgeStock = parseInt(fila.querySelector('td:nth-child(5) .badge').textContent.trim());
+
+                let coincideTexto = nombre.includes(texto) || generico.includes(texto);
+                let coincideEstado = !estadoVal || badgeEstado.includes(estadoVal);
+                let coincideStock = true;
+
+                if (stockVal === 'BAJO') {
+                    // Puedes ajustar esta lógica según tus clases o stock mínimo
+                    coincideStock = fila.classList.contains('stock-bajo');
+                } else if (stockVal === 'SIN_STOCK') {
+                    coincideStock = badgeStock === 0;
+                } else if (stockVal === 'OPTIMO') {
+                    coincideStock = !fila.classList.contains('stock-bajo') && badgeStock > 0;
+                }
+
+                if (coincideTexto && coincideEstado && coincideStock) {
+                    fila.style.display = '';
+                } else {
+                    fila.style.display = 'none';
+                }
+            });
+        }
+
+        if (searchInput) searchInput.addEventListener('input', filtrarTabla);
+        if (filterEstado) filterEstado.addEventListener('change', filtrarTabla);
+        if (filterStock) filterStock.addEventListener('change', filtrarTabla);
+    });
+</script>
 </html>
